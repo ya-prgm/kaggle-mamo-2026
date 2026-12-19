@@ -21,7 +21,7 @@ if exist "venv\Scripts\python.exe" goto :run_script
 echo Creating virtual environment venv...
 where uv >nul 2>&1
 if not errorlevel 1 (
-    uv venv venv --seed
+    uv venv venv
 ) else (
     where py >nul 2>&1
     if errorlevel 1 (
