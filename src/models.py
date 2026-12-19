@@ -44,7 +44,7 @@ class EnsembleDemandForecaster:
                 deterministic=True,
                 force_col_wise=True,
                 random_state=self.random_state + seed_offset,
-                n_jobs=4,
+                n_jobs=-1,
                 verbose=-1
             )
         else:

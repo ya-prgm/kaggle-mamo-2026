@@ -19,11 +19,16 @@ if not exist "data\sample_submission.csv" (
 if exist "venv\Scripts\python.exe" goto :run_script
 
 echo Creating virtual environment venv...
-where py >nul 2>&1
-if errorlevel 1 (
-    python -m venv venv
+where uv >nul 2>&1
+if not errorlevel 1 (
+    uv venv venv --seed
 ) else (
-    py -3 -m venv venv
+    where py >nul 2>&1
+    if errorlevel 1 (
+        python -m venv venv
+    ) else (
+        py -3 -m venv venv
+    )
 )
 if errorlevel 1 (
     echo [ERROR] Failed to create venv. Make sure Python is installed and in PATH.
@@ -32,7 +37,12 @@ if errorlevel 1 (
 )
 
 echo Installing dependencies from requirements.txt...
-"venv\Scripts\python.exe" -m pip install -r requirements.txt
+where uv >nul 2>&1
+if not errorlevel 1 (
+    uv pip install --python "venv\Scripts\python.exe" -r requirements.txt
+) else (
+    "venv\Scripts\python.exe" -m pip install --disable-pip-version-check --no-input --only-binary=:all: -q -r requirements.txt
+)
 if errorlevel 1 (
     echo [ERROR] Failed to install dependencies.
     pause
