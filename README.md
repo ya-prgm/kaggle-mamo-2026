@@ -1,7 +1,8 @@
 # Прогноз продаж на зиму 2021/22
 
 Итоговый проект по МАМО (ТюмГУ, 2026).  
-Ярослав Литвинов, группа ПИ-24.03.
+Ярослав Литвинов, группа ПИ-24.03.  
+Соревнование: [utmn-sku-sales-forecast-2026](https://www.kaggle.com/competitions/utmn-sku-sales-forecast-2026)
 
 Задача - предсказать продажи 1 656 товаров по месяцам на декабрь 2021, январь и февраль 2022 года. На входе история за 35 месяцев (с 2019-01 по 2021-11). На выходе нужен файл `submission.csv` на 4 968 строк.
 
@@ -16,41 +17,55 @@
 
 ```text
 ├── notebooks/
-│   ├── 1_eda.ipynb            # разбор данных
-│   ├── 2_baselines.ipynb      # 4 сезона и бейзлайны
-│   ├── 3_features.ipynb       # признаки и календарь РФ
-│   ├── 4_models.ipynb         # сравнение моделей
-│   └── 5_final.ipynb          # финал и submission.csv
+│   ├── 1_eda.ipynb                 # разбор данных
+│   ├── 2_baselines.ipynb           # 4 сезона и бейзлайны
+│   ├── 3_features.ipynb            # признаки и календарь РФ
+│   ├── 4_models.ipynb              # сравнение моделей
+│   └── 5_final.ipynb               # финал и submission.csv
 ├── src/
-│   ├── baselines.py           # 3 простые модели
-│   ├── features.py            # генератор признаков
-│   ├── metrics.py             # WAPE и MASE
-│   └── models.py              # ансамбль LightGBM
-├── evaluate_sku.py            # скрипт проверки от преподавателя
-├── main.py                    # запуск всего цикла из консоли
-├── requirements.txt           # библиотеки
-├── REPORT.md                  # отчет по проекту
-└── submission.csv             # итоговый прогноз (4 968 строк)
+│   ├── baselines.py                # 3 простые модели
+│   ├── features.py                 # генератор признаков
+│   ├── metrics.py                  # WAPE и MASE
+│   └── models.py                   # ансамбль LightGBM
+├── evaluate_sku.py                 # скрипт проверки от преподавателя
+├── make_submission.py              # быстрая генерация submission.csv с нуля
+├── make_submission.bat             # запуск одной кнопкой на Windows (venv + pip + расчет)
+├── main.py                         # полная проверка на 4 сезонах + submission.csv
+├── requirements.txt                # минимальные библиотеки для запуска
+├── requirements-notebooks.txt      # доп. пакеты для блокнотов (matplotlib, notebook)
+├── REPORT.md                       # отчет по проекту
+└── submission.csv                  # итоговый прогноз (4 968 строк)
 ```
 
-## Как запустить
+## Быстрый запуск с нуля (укладывается в 5 минут)
 
-1. Склонировать репозиторий и создать папку `data`:
+### 1. Клонировать репозиторий и положить данные
 ```bash
 git clone https://github.com/ya-prgm/kaggle-mamo-2026.git
 cd kaggle-mamo-2026
 mkdir data
 ```
+Положить в `data/` файлы соревнования: `train.csv`, `test.csv` и `sample_submission.csv` (сами данные в Git нельзя выкладывать по правилам курса).
 
-2. Закинуть в `data/` файлы соревнования: `train.csv`, `test.csv` и `sample_submission.csv` (сами данные в Git нельзя выкладывать по правилам курса).
+### 2. Вариант для Windows - двойной клик по `make_submission.bat`
+После того как файлы лежат в `data/`, просто запустить `make_submission.bat` из проводника (или `make_submission.bat` в консоли). Скрипт сам проверит наличие данных, создаст `venv`, поставит минимальный набор библиотек из `requirements.txt` и запустит `make_submission.py`, сохранив `submission.csv` в корень проекта.
 
-3. Поднять окружение и поставить пакеты:
+### 3. Вариант вручную (Linux / macOS / Windows)
 
 Linux / macOS:
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
+python make_submission.py
+```
+
+Windows (Git Bash):
+```bash
+python -m venv venv
+source venv/Scripts/activate
+pip install -r requirements.txt
+python make_submission.py
 ```
 
 Windows (PowerShell):
@@ -58,13 +73,20 @@ Windows (PowerShell):
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
+python make_submission.py
 ```
 
-4. Запустить расчет (на обычном процессоре идет около 1-1.5 минуты):
+`make_submission.py` обучает итоговый ансамбль на всей истории и перезаписывает `submission.csv` (около 15-25 секунд на CPU, фиксирован `RANDOM_SEED = 42`).
+
+Если нужна полная проверка на всех 4 сезонах (сравнение с 3 бейзлайнами + генерация `submission.csv`), запускается:
 ```bash
 python main.py
 ```
-Можно и через Jupyter - открыть `notebooks/5_final.ipynb` и нажать "Run All". В обоих случаях стоит `RANDOM_SEED = 42`, так что на выходе получится один и тот же `submission.csv` на 4 968 строк.
+Для перезапуска блокнотов дополнительно ставятся пакеты из `requirements-notebooks.txt`:
+```bash
+pip install -r requirements-notebooks.txt
+jupyter notebook notebooks/5_final.ipynb
+```
 
 ## Результаты на 4 сезонах
 
@@ -75,4 +97,3 @@ python main.py
 | Лето (2021-05) | 43.48% | 28.92% | 32.25% | **28.04%** | 0.850 | 58.4% |
 | Осень (2021-08) | 31.11% | 38.04% | 27.53% | **20.97%** | 0.633 | 73.4% |
 | **Среднее** | **36.36%** | **37.06%** | **37.66%** | **26.04%** | **0.716** | **67.8%** |
-
