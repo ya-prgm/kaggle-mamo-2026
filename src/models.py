@@ -8,6 +8,7 @@ try:
 except ImportError:
     from sklearn.ensemble import HistGradientBoostingRegressor
     HAS_LIGHTGBM = False
+    print("предупреждение lightgbm не найден, включен медленный HistGradientBoostingRegressor")
 
 
 class EnsembleDemandForecaster:

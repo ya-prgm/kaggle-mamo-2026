@@ -6,7 +6,7 @@ import pandas as pd
 import evaluate_sku as eval_sku
 from src.metrics import calculate_wape, calculate_mase_per_sku
 from src.baselines import BaselineForecaster
-from src.models import EnsembleDemandForecaster
+from src.models import EnsembleDemandForecaster, HAS_LIGHTGBM
 
 RANDOM_SEED = 42
 np.random.seed(RANDOM_SEED)
@@ -25,7 +25,8 @@ def main():
     train_df = pd.read_csv(train_path)
     month_cols = eval_sku._get_month_columns(train_df)
 
-    print(f"Данные: data/train.csv | {train_df['sku'].nunique():,} SKU | {month_cols[0]}..{month_cols[-1]} ({len(month_cols)} мес)")
+    engine = 'LightGBM' if HAS_LIGHTGBM else 'HistGradientBoosting (медленно)'
+    print(f"Данные: data/train.csv | {train_df['sku'].nunique():,} SKU | {month_cols[0]}..{month_cols[-1]} ({len(month_cols)} мес) | движок: {engine}")
 
     validation_cutoffs = ['2020-11', '2021-02', '2021-05', '2021-08']
     results_summary = []
